@@ -40,7 +40,7 @@ help: ## Show this help
 
 # --- validation (build/test surface) -----------------------------------------
 
-check: ## Validate skills reference only declared namespaces (gherlein:, superpowers:)
+check: ## Validate skills reference only declared namespaces (gherlein:, superpowers:, claude-security:)
 	@scripts/check-self-contained.sh
 
 build: check ## Validate the plugin is shippable (alias for check)

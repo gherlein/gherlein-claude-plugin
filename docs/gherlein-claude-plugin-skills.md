@@ -60,6 +60,7 @@ Total: **22 skills**.
 | `web-frontend` | React component / TypeScript frontend | React / TypeScript / Tailwind / shadcn conventions and testing. |
 | `api-canary` | find all exposed APIs / black-box tests | Discover exposed endpoints, then generate a standalone black-box canary test framework. |
 | `unifi-fixed-hosts` | fixed IP / DHCP reservation on UniFi | Read/add/delete fixed IP assignments on a UniFi/UDM controller; look up device MACs and network info (gofips, gofimac, gofinet). |
+| `goprojdex` | where does project X live / what's stale | Query and curate the personal project index: `find`/`list`/`--json`, reading `~/.goprojdex/projects/*.md` directly, and `here`/`touch`/`set`. |
 
 ## Documentation
 
@@ -87,8 +88,11 @@ Total: **22 skills**.
   `superpowers:requesting-code-review`, etc.), and multi-perspective analysis are
   provided by the Superpowers plugin, not duplicated here. Skills reference them
   explicitly; `build-autonomous` preflights the install and stops if it is missing.
-  `scripts/check-self-contained.sh` permits `gherlein:` and `superpowers:` and
-  rejects any other plugin namespace.
+- **Claude Security dependency (recommended).** When `claude-security` is installed,
+  `build-autonomous`'s Phase D security review runs `claude-security:scan`; when
+  absent the preflight warns and it falls back to a manual security-rules pass.
+- `scripts/check-self-contained.sh` permits `gherlein:`, `superpowers:`, and
+  `claude-security:` and rejects any other plugin namespace.
 - **Salvaged references.** The retired `evidence-based-debugging`, `code-review`, and
   `plan` skills left their unique per-target content behind: debugging and
   review-safety cheat-sheets under `engineering-principles/references/`, and

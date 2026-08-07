@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Add `goprojdex`: query and curate the personal project index
+  (github.com/gherlein/goprojdex) -- where a project lives, its remote, its
+  state, and what has gone stale. Covers the CLI (`find`, `list --json`,
+  `here`, `touch`, `set`) and reading `~/.goprojdex/projects/*.md` directly.
+  Written against baseline subagent runs; documents the traps those runs hit:
+  no `--help`, `--store` must precede the subcommand, `find` does not search
+  slugs, whole-store enumeration floods context, empty fields are omitted from
+  both JSON and frontmatter, and a scan-built store's `status` and `updated`
+  fields are defaults rather than curated signals.
+
 ## v1.9.0
 
 - Remove 9 skills that duplicated better-maintained equivalents, taking the plugin
@@ -25,10 +37,13 @@
   reference `superpowers:*` explicitly; `scripts/check-self-contained.sh` was
   relaxed from a self-containment rule to a declared-dependency rule (permits
   `gherlein:` and `superpowers:`, rejects any other plugin namespace).
-- `build-autonomous`: add a Phase 0 preflight that verifies the Superpowers plugin
-  is installed (reads `~/.claude/plugins/installed_plugins.json`) and stops with
-  `/plugin` install instructions if it is absent, rather than proceeding degraded.
-  Document Superpowers as a prerequisite in the README.
+- `build-autonomous`: add a Phase 0 preflight that verifies plugin dependencies by
+  reading `~/.claude/plugins/installed_plugins.json`. Superpowers is a hard gate
+  (stops with `/plugin` install instructions if absent). `claude-security` is a
+  recommended dependency (warns, does not stop): when present, Phase D's security
+  review runs the `claude-security:scan` adversarial pipeline; when absent it falls
+  back to a manual security-rules pass. `check-self-contained.sh` now also permits
+  the `claude-security:` namespace. Both documented as prerequisites in the README.
 - Add the missing `unifi-fixed-hosts` row to the README skill tables.
 
 ## v1.8.0

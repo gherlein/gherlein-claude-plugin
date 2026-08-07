@@ -22,16 +22,17 @@ once, then install:
 /reload-plugins
 ```
 
-### Prerequisite: the Superpowers plugin
+### Prerequisites: dependency plugins
 
-This plugin builds on the [Superpowers](https://github.com/obra/superpowers)
-pipeline rather than duplicating it. Several skills reference `superpowers:*`
-skills explicitly (planning, execution, TDD, systematic debugging, code review),
-and `build-autonomous` cannot run without them — it opens with a **preflight** that
-checks `~/.claude/plugins/installed_plugins.json` and stops with install
-instructions if Superpowers is absent.
+This plugin builds on other plugins rather than duplicating them.
+`build-autonomous` opens with a **preflight** that reads
+`~/.claude/plugins/installed_plugins.json` and checks both:
 
-Install it alongside this plugin:
+**Superpowers — required.** The plugin builds on the
+[Superpowers](https://github.com/obra/superpowers) pipeline; several skills
+reference `superpowers:*` explicitly (planning, execution, TDD, systematic
+debugging, code review), and `build-autonomous` **stops** with install
+instructions if it is absent.
 
 ```
 /plugin marketplace add anthropics/claude-plugins-official
@@ -39,9 +40,20 @@ Install it alongside this plugin:
 /reload-plugins
 ```
 
+**Claude Security — recommended.** When the `claude-security` plugin is present,
+`build-autonomous`'s Phase D security review runs its `claude-security:scan`
+adversarial multi-agent pipeline instead of a manual security-rules pass. If it is
+absent, the preflight **warns** and the review falls back to the manual pass — the
+build still runs.
+
+```
+/plugin install claude-security@claude-plugins-official
+/reload-plugins
+```
+
 The lighter skills (`engineering-principles`, `test-as-guardrails`, `spec-driven`)
-work on their own; they only *hand off* to Superpowers when it is present, so they
-degrade gracefully without it.
+work on their own; they only *hand off* to these plugins when present, so they
+degrade gracefully without them.
 
 ## Updating
 
@@ -147,6 +159,7 @@ plugin owns everything downstream of them.
 | `web-frontend` | auto | React / TypeScript / Tailwind / shadcn conventions and testing |
 | `api-canary` | auto | Discover exposed endpoints, then generate a black-box canary test framework |
 | `unifi-fixed-hosts` | auto | Read/add/delete fixed IP (DHCP reservation) assignments on a UniFi/UDM controller |
+| `goprojdex` | auto | Look up where a project lives, its remote, state, and staleness in the personal project index |
 
 ### Docs
 

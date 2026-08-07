@@ -45,20 +45,22 @@ decision.
 Phase A, never on `main`. Superpowers' TDD loop commits frequently; the branch is
 the unit of work integrated in Phase E.
 
-## Phase 0: Preflight -- verify the Superpowers dependency (hard gate)
+## Phase 0: Preflight -- verify plugin dependencies
 
-This skill is a conductor over the Superpowers pipeline; it cannot run without it.
-Verify the plugin is installed **before doing anything else**. Read the
-authoritative install record and stop if it is absent -- do not proceed degraded:
+Check both dependencies **before doing anything else** by reading the authoritative
+install record. A skill cannot self-install (only the user can run `/plugin`), so on
+a miss, print the steps and either stop or warn per the rules below.
 
 ```bash
-grep -q '"superpowers@' ~/.claude/plugins/installed_plugins.json 2>/dev/null \
-  && echo "superpowers: installed" \
-  || echo "superpowers: MISSING -- install required"
+grep -q '"superpowers@'      ~/.claude/plugins/installed_plugins.json 2>/dev/null \
+  && echo "superpowers: installed"      || echo "superpowers: MISSING (required)"
+grep -q '"claude-security@'  ~/.claude/plugins/installed_plugins.json 2>/dev/null \
+  && echo "claude-security: installed"  || echo "claude-security: MISSING (recommended)"
 ```
 
-If missing, a skill cannot self-install (only the user can run `/plugin`). Print
-these steps, tell the user to run them, and **stop**:
+**superpowers -- REQUIRED (hard gate).** This skill is a conductor over the
+Superpowers pipeline; it cannot run without it. If missing, print these steps, tell
+the user to run them, and **stop** -- do not proceed degraded:
 
 ```
 /plugin marketplace add anthropics/claude-plugins-official
@@ -66,8 +68,21 @@ these steps, tell the user to run them, and **stop**:
 /reload-plugins
 ```
 
-Then have the user re-invoke `build-autonomous`. Only continue to Phase A once the
-check reports `installed`.
+Then have the user re-invoke `build-autonomous`. Only continue once superpowers
+reports `installed`.
+
+**claude-security -- RECOMMENDED (warn, do not stop).** The Phase D security review
+is stronger when the `claude-security` plugin is present: its `claude-security:scan`
+pipeline runs the adversarial multi-agent scan instead of a manual security-rules
+pass. If missing, **warn** the user and continue -- Phase D falls back to the manual
+`security-rules` review:
+
+```
+WARNING: claude-security is not installed. Phase D security review will fall back
+to a manual security-rules pass. For the full adversarial scan, install it:
+  /plugin install claude-security@claude-plugins-official
+  /reload-plugins
+```
 
 ## Phase A: Setup (gherlein, before superpowers)
 
@@ -131,9 +146,12 @@ These run **in addition to** superpowers' final whole-branch review, not instead
    - **Spec compliance** vs the design spec -> `.llm/reviews/spec-review.md`
    - **Design/architecture** (interfaces, data flow, error handling, deployment
      targets, CLAUDE.md code-quality rules) -> `.llm/reviews/design-review.md`
-   - **Security** against the Phase A security-rules (OWASP, language, framework;
-     input boundaries, credentials, injection, dependencies) ->
-     `.llm/reviews/security-review.md`
+   - **Security** -> `.llm/reviews/security-review.md`. If the Phase 0 check found
+     `claude-security` installed, run its `claude-security:scan` pipeline for this
+     dimension (adversarial multi-agent scan) and fold its verified findings in.
+     Otherwise fall back to a manual review against the Phase A security-rules
+     (OWASP, language, framework; input boundaries, credentials, injection,
+     dependencies).
 2. **Remediate.** Triage critical > high > medium > low; fix all critical/high
    (re-run tests after each); record deferred medium/low with rationale in
    `.llm/reviews/deferred.md`; re-run the full suite to confirm no regressions.
