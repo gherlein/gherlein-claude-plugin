@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## v1.10.0
+
+- Declare `claude-security` as a second, recommended runtime dependency.
+  `build-autonomous`'s Phase 0 preflight now checks for it and warns (rather than
+  stopping) when it is absent, and Phase D runs the `claude-security:scan`
+  adversarial multi-agent pipeline for the security dimension when it is present,
+  falling back to the manual security-rules pass when it is not.
+  `scripts/check-self-contained.sh` allows the `claude-security:` namespace, and
+  the README documents both prerequisites.
 
 - Add `goprojdex`: query and curate the personal project index
   (github.com/gherlein/goprojdex) -- where a project lives, its remote, its
