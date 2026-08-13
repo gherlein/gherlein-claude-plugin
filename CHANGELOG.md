@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.11.0
+
+- `documentation`: add an Ownership Disclaimer section. The "works for me"
+  README disclaimer is now inserted only when the repo's git remote belongs to
+  the `gherlein` personal GitHub account or the `emergingrobotics` org
+  (`github.com[:/]gherlein/` or `github.com[:/]emergingrobotics/`, SSH or
+  HTTPS). Any other owner -- forks, work repos, or no matching remote -- gets no
+  disclaimer, and an existing disclaimer is never removed or altered.
+
 ## v1.10.0
 
 - Declare `claude-security` as a second, recommended runtime dependency.

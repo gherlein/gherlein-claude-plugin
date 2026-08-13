@@ -24,6 +24,24 @@ description: "Documentation standards: README structure, writing style, Mermaid 
 
 READMEs are for humans, not for LLMs. First describe the problem being solved, then how to use the program, then how to build it.
 
+## Ownership Disclaimer
+
+Insert the "works for me" disclaimer near the top of a `README.md` ONLY when the repo belongs to the `gherlein` personal GitHub account or the `emergingrobotics` org. Determine ownership from the git remote:
+
+```
+git -C <repo> remote get-url origin
+```
+
+Apply the disclaimer only when the URL matches `github.com[:/]gherlein/` or `github.com[:/]emergingrobotics/` (SSH or HTTPS form). For any other owner -- including forks, work repos, or repos with no matching remote -- do NOT insert it.
+
+When it applies and the README does not already contain it, insert this verbatim near the top:
+
+```
+Disclaimer: This works for me -- that's the entire guarantee. Built with AI in the loop, so check your own biases before you love it or hate it on principle. Use at your own risk, fork freely, and don't @ me when it explodes. (But do drop me a note if it helps -- pay it forward.)
+```
+
+If the disclaimer is already present, leave it as is. Never remove or alter an existing disclaimer.
+
 ## Writing Style
 
 - Avoid corporate buzzwords, unnecessary superlatives, throat-clearing phrases
