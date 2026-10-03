@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.12.0
+
+- `unifi-fixed-hosts`: rewrite for the new single `gofi` CLI, replacing the
+  deprecated `gofips`/`gofimac`/`gofinet` binaries. Covers the `ips`, `clients`,
+  `users`, `network`, `dns`, `profile`, and `config` subcommands; local and
+  cloud-connector auth; `--output json` (replacing the old `--json`); and the
+  verified JSON field schemas for `network`, `clients`, `users`, and `dns`
+  (confirmed against a live controller). Preserves the review gate before any
+  mutating write.
+- Build/release: add a self-hosted `make release` workflow with validation
+  targets (`check-references`, `test-preflight`, `test-hook`) and SessionStart
+  preflight hooks under `hooks/`.
+
 ## v1.11.0
 
 - `documentation`: add an Ownership Disclaimer section. The "works for me"

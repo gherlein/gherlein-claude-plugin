@@ -59,7 +59,7 @@ Total: **22 skills**.
 | `rest-api-design` | design a REST API / add an endpoint | Status codes, pagination, error format, auth, caching, OpenAPI. |
 | `web-frontend` | React component / TypeScript frontend | React / TypeScript / Tailwind / shadcn conventions and testing. |
 | `api-canary` | find all exposed APIs / black-box tests | Discover exposed endpoints, then generate a standalone black-box canary test framework. |
-| `unifi-fixed-hosts` | fixed IP / DHCP reservation on UniFi | Read/add/delete fixed IP assignments on a UniFi/UDM controller; look up device MACs and network info (gofips, gofimac, gofinet). |
+| `unifi-fixed-hosts` | fixed IP / DHCP reservation on UniFi | Read/add/delete fixed IP assignments on a UniFi/UDM controller; manage local DNS, look up device MACs, and inspect network info via the `gofi` CLI (replaces gofips/gofimac/gofinet). |
 | `goprojdex` | where does project X live / what's stale | Query and curate the personal project index: `find`/`list`/`--json`, reading `~/.goprojdex/projects/*.md` directly, and `here`/`touch`/`set`. |
 
 ## Documentation
