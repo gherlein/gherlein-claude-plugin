@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.13.0
+
+- Remove all 22 skills from the plugin. They moved to
+  [gherlein-bare-skills](https://github.com/gherlein/gherlein-bare-skills) as
+  plain, agent-neutral skill directories (no `gherlein:` prefix), mirrored into
+  each agent's skills folder with skills-mapper (`sm sync`). Invoke them by plain
+  name, e.g. `/refactoring` instead of `/gherlein:refactoring`.
+- The plugin now only runs the SessionStart preflight that checks the
+  Superpowers and Claude Security dependencies are installed.
+- README: rewrite the intro and replace the skill catalog with a pointer to
+  gherlein-bare-skills.
+
 ## v1.12.0
 
 - `unifi-fixed-hosts`: rewrite for the new single `gofi` CLI, replacing the
