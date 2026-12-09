@@ -160,8 +160,7 @@ release: test ## Tag plugin.json's version and push it (self-hosting marketplace
 	  git tag -a "$(TAG)" -m "Release $(TAG)"
 	fi
 	echo "==> git push origin $(MAIN_BRANCH) $(TAG)"
-	git push origin "$(MAIN_BRANCH)"
-	git push origin "$(TAG)"
+	git push --atomic origin "$(MAIN_BRANCH)" "$(TAG)"
 
 	# ----- done: hand off the client-side steps make cannot run -----
 	mkt_name="$$(jq -r .name "$(MKT_JSON)")"
