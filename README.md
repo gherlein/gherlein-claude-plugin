@@ -1,7 +1,7 @@
 # gherlein-claude-plugin
 
-A Claude Code plugin that checks, at session start, that the plugins the
-engineering skills depend on (Superpowers, Claude Security) are installed.
+A Claude Code plugin that checks, at session start, that the Claude Security
+plugin the engineering skills recommend is installed.
 
 The skills themselves no longer ship here. They moved to
 [gherlein-bare-skills](https://github.com/gherlein/gherlein-bare-skills) as plain,
@@ -27,21 +27,9 @@ once, then install:
 
 ### Prerequisites: dependency plugins
 
-This plugin builds on other plugins rather than duplicating them.
-`build-autonomous` opens with a **preflight** that reads
-`~/.claude/plugins/installed_plugins.json` and checks both:
-
-**Superpowers — required.** The plugin builds on the
-[Superpowers](https://github.com/obra/superpowers) pipeline; several skills
-reference `superpowers:*` explicitly (planning, execution, TDD, systematic
-debugging, code review), and `build-autonomous` **stops** with install
-instructions if it is absent.
-
-```
-/plugin marketplace add anthropics/claude-plugins-official
-/plugin install superpowers@claude-plugins-official
-/reload-plugins
-```
+The SessionStart **preflight** reads `~/.claude/plugins/installed_plugins.json`
+and checks one plugin. Superpowers is no longer a prerequisite (dropped in
+v1.14.0).
 
 **Claude Security — recommended.** When the `claude-security` plugin is present,
 `build-autonomous`'s Phase D security review runs its `claude-security:scan`

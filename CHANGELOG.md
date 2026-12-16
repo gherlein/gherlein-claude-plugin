@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.14.0
+
+- Drop Superpowers as a prerequisite. The skills that needed it moved to
+  gherlein-bare-skills in v1.13.0, so the SessionStart preflight no longer checks
+  for it. The check also reported it as missing when Superpowers was enabled
+  some way other than `installed_plugins.json`.
+- The preflight now checks only the recommended `claude-security` plugin and
+  always exits 0. `test-preflight` and `test-hook` updated to match.
+
 ## v1.13.0
 
 - Remove all 22 skills from the plugin. They moved to
