@@ -1,7 +1,7 @@
 # gherlein-claude-plugin
 
-A Claude Code plugin that checks, at session start, that the plugins the
-engineering skills depend on (Superpowers, Claude Security) are installed.
+A Claude Code plugin that checks, at session start, whether the recommended
+Claude Security plugin is installed.
 
 The skills themselves no longer ship here. They moved to
 [gherlein-bare-skills](https://github.com/gherlein/gherlein-bare-skills) as plain,
@@ -27,21 +27,11 @@ once, then install:
 
 ### Prerequisites: dependency plugins
 
-This plugin builds on other plugins rather than duplicating them.
-`build-autonomous` opens with a **preflight** that reads
-`~/.claude/plugins/installed_plugins.json` and checks both:
+A SessionStart **preflight** (`hooks/preflight.sh`) reads
+`~/.claude/plugins/installed_plugins.json` and reports what is missing. It never
+blocks the session.
 
-**Superpowers — required.** The plugin builds on the
-[Superpowers](https://github.com/obra/superpowers) pipeline; several skills
-reference `superpowers:*` explicitly (planning, execution, TDD, systematic
-debugging, code review), and `build-autonomous` **stops** with install
-instructions if it is absent.
-
-```
-/plugin marketplace add anthropics/claude-plugins-official
-/plugin install superpowers@claude-plugins-official
-/reload-plugins
-```
+Superpowers is no longer a dependency and is not checked.
 
 **Claude Security — recommended.** When the `claude-security` plugin is present,
 `build-autonomous`'s Phase D security review runs its `claude-security:scan`
@@ -128,23 +118,21 @@ Other Makefile targets: `make` (or `make help`) lists everything; `make check`
 validation; `make clean` removes build scratch.
 
 Each shipped skill may reference only **declared** plugin namespaces — its own
-`gherlein:` and the `superpowers:` dependency. A reference to any other plugin
+`gherlein:` and the `claude-security:` dependency. A reference to any other plugin
 namespace is an undeclared dependency and fails validation.
 `scripts/check-self-contained.sh` enforces this — `make release` runs it as a
 preflight, and a GitHub Actions workflow fails the build on any violation. To add
 a new dependency, append its namespace to the script's allow-list *and* document
-it here plus preflight it in the skill that needs it (as `build-autonomous` does
-for Superpowers).
+it here plus preflight it in `hooks/preflight.sh` (as is done for Claude
+Security).
 
 ## Credits
 
 This plugin no longer ships any skills derived from the **Superpowers** project by
 Jesse Vincent (https://github.com/obra/superpowers); the previously-vendored
-derivatives were removed in favor of installing Superpowers directly.
-`build-autonomous` orchestrates the Superpowers pipeline and expects that plugin to
-be installed. A pristine upstream snapshot remains vendored at `vendor/superpowers/`
-(pinned in `vendor/superpowers/PINNED_AT.txt`) as the attribution baseline and diff
-target, used under the MIT License and Copyright (c) 2025 Jesse Vincent. See
+derivatives were removed, and Superpowers is no longer a dependency. A pristine
+upstream snapshot remains vendored at `vendor/superpowers/` (pinned in
+`vendor/superpowers/PINNED_AT.txt`) as the attribution baseline and diff target, used under the MIT License and Copyright (c) 2025 Jesse Vincent. See
 [`NOTICE.md`](NOTICE.md) for the full attribution.
 
 All skills in this plugin are original works Copyright (c) 2026 Greg Herlein. This

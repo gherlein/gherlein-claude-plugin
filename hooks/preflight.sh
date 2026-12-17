@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Verifies gherlein plugin prerequisites. Prints setup steps and exits 1 when a
-# HARD prerequisite (superpowers) is missing. claude-security is a SOFT
-# recommendation: absent warns but does not fail the preflight.
+# Verifies gherlein plugin prerequisites and prints setup steps for anything
+# absent. claude-security is a SOFT recommendation: absent warns but never fails
+# the preflight, so this script always exits 0.
 #
-# These are the plugin's two declared dependencies (see
-# scripts/check-self-contained.sh, and build-autonomous Phase 0):
-#   superpowers      REQUIRED    -- build-autonomous conducts the Superpowers
-#                                   pipeline and several skills defer to it
-#                                   (brainstorming, TDD, systematic-debugging, ...).
+# This is the plugin's one declared dependency (see
+# scripts/check-self-contained.sh):
 #   claude-security  RECOMMENDED -- build-autonomous Phase D runs claude-security:scan
 #                                   when present; without it that step falls back
 #                                   to a manual security-rules review.
+#
+# Superpowers was a hard prerequisite through v1.13.0 and was dropped
+# deliberately; do not reintroduce a check for it here.
 #
 # This script is the single source of truth for the checks AND the install
 # commands. The SessionStart hook (session-preflight.sh) and `make test-preflight`
@@ -18,17 +18,8 @@
 set -u
 
 installed="$HOME/.claude/plugins/installed_plugins.json"
-sp_ok=1; sec_ok=1
-grep -q '"superpowers@'     "$installed" 2>/dev/null || sp_ok=0
+sec_ok=1
 grep -q '"claude-security@' "$installed" 2>/dev/null || sec_ok=0
-
-if [ "$sp_ok" -eq 1 ]; then
-  echo "superpowers: installed"
-else
-  echo "superpowers: MISSING -- required. Run, then /reload-plugins:"
-  echo "  /plugin marketplace add anthropics/claude-plugins-official"
-  echo "  /plugin install superpowers@claude-plugins-official"
-fi
 
 if [ "$sec_ok" -eq 1 ]; then
   echo "claude-security: installed"
@@ -38,6 +29,3 @@ else
   echo "  security-rules review. To enable it, run, then /reload-plugins:"
   echo "  /plugin install claude-security@claude-plugins-official"
 fi
-
-# superpowers is the only hard gate; a missing recommendation must not fail.
-[ "$sp_ok" -eq 1 ] || exit 1

@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.14.0
+
+- Drop Superpowers as a dependency. The SessionStart preflight no longer checks
+  for it, so sessions without Superpowers installed no longer get a MISSING
+  notice. Claude Security remains a soft recommendation; the preflight now
+  always exits 0.
+- `check-self-contained.sh`: remove `superpowers:` from the allowed namespaces.
+- `test-preflight` / `test-hook`: cover the claude-security-only preflight and
+  assert superpowers is never mentioned.
+- README, NOTICE: remove the Superpowers prerequisite.
+- `docs/gherlein-claude-plugin-skills.md`: rewrite as a contents summary of the
+  preflight-only plugin; the skill catalog now lives in gherlein-bare-skills.
+
 ## v1.13.0
 
 - Remove all 22 skills from the plugin. They moved to
