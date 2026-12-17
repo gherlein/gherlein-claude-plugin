@@ -47,7 +47,7 @@ help: ## Show this help
 
 # --- validation (build/test surface) -----------------------------------------
 
-check: ## Validate skills reference only declared namespaces (gherlein:, superpowers:, claude-security:)
+check: ## Validate skills reference only declared namespaces (gherlein:, claude-security:)
 	@scripts/check-self-contained.sh
 
 # A skill citing $CLAUDE_PLUGIN_ROOT/... for a file that does not exist fails
@@ -68,27 +68,22 @@ check-references: ## Verify every $$CLAUDE_PLUGIN_ROOT reference in skills resol
 
 # Exercises both branches of the prerequisite preflight with a synthetic HOME so
 # the result never depends on what the developer running it happens to have
-# installed. superpowers is the hard gate (must fail the preflight when absent);
-# claude-security is a soft recommendation (must warn but pass).
-test-preflight: ## Preflight: hard-gate fails when superpowers absent, recommendation stays soft
+# installed. claude-security is a soft recommendation (must warn but pass), and
+# superpowers is no longer checked at all (must never be mentioned).
+test-preflight: ## Preflight: recommendation stays soft; superpowers is not checked
 	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT
-	mkdir -p "$$tmp/none/.claude/plugins" "$$tmp/sp/.claude/plugins" "$$tmp/both/.claude/plugins"
+	mkdir -p "$$tmp/none/.claude/plugins" "$$tmp/sec/.claude/plugins"
 	printf '{"plugins":{}}' > "$$tmp/none/.claude/plugins/installed_plugins.json"
-	printf '{"plugins":{"superpowers@x":[]}}' > "$$tmp/sp/.claude/plugins/installed_plugins.json"
-	printf '{"plugins":{"superpowers@x":[],"claude-security@x":[]}}' > "$$tmp/both/.claude/plugins/installed_plugins.json"
-	if HOME="$$tmp/none" bash "$(PREFLIGHT)" >"$$tmp/o" 2>&1; then
-	  echo "test-preflight: FAIL -- must exit nonzero when superpowers is absent"; cat "$$tmp/o"; exit 1
-	fi
-	grep -q 'superpowers: MISSING' "$$tmp/o" || { echo "test-preflight: FAIL -- no superpowers MISSING line"; cat "$$tmp/o"; exit 1; }
-	echo "  OK  fails when the required plugin (superpowers) is missing"
-	HOME="$$tmp/sp" bash "$(PREFLIGHT)" >"$$tmp/s" 2>&1 \
-	  || { echo "test-preflight: FAIL -- superpowers alone must satisfy the hard gate"; cat "$$tmp/s"; exit 1; }
-	grep -q 'claude-security: RECOMMENDED' "$$tmp/s" || { echo "test-preflight: FAIL -- missing recommendation not surfaced"; cat "$$tmp/s"; exit 1; }
-	echo "  OK  passes on superpowers alone; recommends claude-security without failing"
-	HOME="$$tmp/both" bash "$(PREFLIGHT)" >"$$tmp/b" 2>&1 \
-	  || { echo "test-preflight: FAIL -- both prerequisites present must pass"; cat "$$tmp/b"; exit 1; }
+	printf '{"plugins":{"claude-security@x":[]}}' > "$$tmp/sec/.claude/plugins/installed_plugins.json"
+	HOME="$$tmp/none" bash "$(PREFLIGHT)" >"$$tmp/o" 2>&1 \
+	  || { echo "test-preflight: FAIL -- a missing recommendation must not fail the preflight"; cat "$$tmp/o"; exit 1; }
+	grep -q 'claude-security: RECOMMENDED' "$$tmp/o" || { echo "test-preflight: FAIL -- missing recommendation not surfaced"; cat "$$tmp/o"; exit 1; }
+	if grep -qi 'superpowers' "$$tmp/o"; then echo "test-preflight: FAIL -- superpowers must not be checked"; cat "$$tmp/o"; exit 1; fi
+	echo "  OK  passes with nothing installed; recommends claude-security; ignores superpowers"
+	HOME="$$tmp/sec" bash "$(PREFLIGHT)" >"$$tmp/b" 2>&1 \
+	  || { echo "test-preflight: FAIL -- claude-security present must pass"; cat "$$tmp/b"; exit 1; }
 	grep -q 'claude-security: installed' "$$tmp/b" || { echo "test-preflight: FAIL -- installed recommendation not reported"; cat "$$tmp/b"; exit 1; }
-	echo "  OK  clean pass when both are installed"
+	echo "  OK  clean pass when claude-security is installed"
 	echo "test-preflight: PASS"
 
 # The SessionStart hook must stay silent when prerequisites are present and emit
@@ -96,7 +91,7 @@ test-preflight: ## Preflight: hard-gate fails when superpowers absent, recommend
 test-hook: ## SessionStart hook: silent when satisfied, valid non-blocking JSON when not
 	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT
 	mkdir -p "$$tmp/present/.claude/plugins" "$$tmp/absent/.claude/plugins"
-	printf '{"plugins":{"superpowers@x":[],"claude-security@x":[]}}' > "$$tmp/present/.claude/plugins/installed_plugins.json"
+	printf '{"plugins":{"claude-security@x":[]}}' > "$$tmp/present/.claude/plugins/installed_plugins.json"
 	printf '{"plugins":{}}' > "$$tmp/absent/.claude/plugins/installed_plugins.json"
 	out=$$(HOME="$$tmp/present" bash "$(HOOK)" || true)
 	if [ -n "$$out" ]; then echo "test-hook: FAIL -- must stay silent when prerequisites are present"; echo "$$out"; exit 1; fi

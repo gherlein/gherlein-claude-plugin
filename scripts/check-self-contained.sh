@@ -3,11 +3,9 @@
 #
 # Declared-dependency invariant: skills under skills/ may reference the
 # `gherlein:` namespace (this plugin) and the namespaces of declared runtime
-# dependencies. Today those are `superpowers:` (required -- the plugin builds on
-# the Superpowers pipeline) and `claude-security:` (recommended -- used by the
-# Phase D security review). `build-autonomous` verifies both via a preflight (see
-# skills/build-autonomous/SKILL.md, Phase 0): superpowers is a hard gate,
-# claude-security is a warning. A reference to any OTHER plugin namespace is an
+# dependencies. Today that is `claude-security:` (recommended -- used by the
+# Phase D security review), which hooks/preflight.sh checks as a warning.
+# Superpowers was dropped as a dependency after v1.13.0. A reference to any OTHER plugin namespace is an
 # error: it is an undeclared dependency, almost always a typo or a stray
 # copy-paste. URL schemes (http, https, ...) are not skill references and are
 # allowed.
@@ -27,7 +25,7 @@ skills_dir="$repo_root/skills"
 # A skill reference looks like `<namespace>:<skill-name>` with no space after
 # the colon. Declared-dependency namespaces and URL schemes are stripped before
 # we look for any survivors (which would be undeclared foreign references).
-allow='gherlein|superpowers|claude-security|https?|ftp|ftps|git|ssh|file|mailto|data|tel'
+allow='gherlein|claude-security|https?|ftp|ftps|git|ssh|file|mailto|data|tel'
 
 # MAC-address octets (e.g. `aa:bb:cc:dd:ee:ff`) tokenize into hex pairs like
 # `aa:bb` that match the namespace pattern. A namespace ref never has both sides
@@ -44,7 +42,7 @@ if [[ -n "$offenders" ]]; then
   echo "ERROR: undeclared plugin-namespace references found in shipped skills:" >&2
   echo "$offenders" >&2
   echo >&2
-  echo "Skills may reference only declared namespaces (gherlein:, superpowers:)." >&2
+  echo "Skills may reference only declared namespaces (gherlein:, claude-security:)." >&2
   echo "Add a new dependency to \$allow in this script only after documenting and" >&2
   echo "preflighting it; otherwise fix the reference." >&2
   exit 1

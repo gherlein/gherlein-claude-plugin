@@ -23,9 +23,8 @@ namespace-rewritten derivatives (`dispatching-parallel-agents`, `executing-plans
 `systematic-debugging`, `test-driven-development`, `using-git-worktrees`,
 `using-superpowers`, `verification-before-completion`, `writing-plans`,
 `writing-skills`) were removed in favor of installing the Superpowers plugin
-directly. Skills reference `superpowers:*` as a declared dependency, and
-`build-autonomous` preflights that the plugin
-(`superpowers@claude-plugins-official`) is installed before running.
+directly. Superpowers is no longer a declared dependency of this plugin, and
+nothing checks that it is installed.
 
 The pristine upstream snapshot under `vendor/superpowers/` remains as the
 attribution baseline and diff target for controlled comparison; it is not shipped
