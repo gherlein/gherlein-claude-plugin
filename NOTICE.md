@@ -11,8 +11,7 @@ A pristine, unmodified snapshot of the upstream skills is vendored at
     obra/superpowers @ f268f7c953744036f0fa7e9d4b73535c04e57cb8
 
 (see `vendor/superpowers/PINNED_AT.txt`). That snapshot is the attribution
-baseline and the diff target for controlled refreshes; the skills we actually
-ship are adapted derivatives under `skills/`.
+baseline for skills this plugin once shipped; it is not shipped as active skills.
 
 ## Derived skills
 
@@ -22,14 +21,9 @@ namespace-rewritten derivatives (`dispatching-parallel-agents`, `executing-plans
 `brainstorming`, `finishing-a-development-branch`, `receiving-code-review`,
 `systematic-debugging`, `test-driven-development`, `using-git-worktrees`,
 `using-superpowers`, `verification-before-completion`, `writing-plans`,
-`writing-skills`) were removed in favor of installing the Superpowers plugin
-directly. Skills reference `superpowers:*` as a declared dependency, and
-`build-autonomous` preflights that the plugin
-(`superpowers@claude-plugins-official`) is installed before running.
-
-The pristine upstream snapshot under `vendor/superpowers/` remains as the
-attribution baseline and diff target for controlled comparison; it is not shipped
-as active skills.
+`writing-skills`) were removed. As of v1.14.0 the Superpowers plugin is not a
+prerequisite either: the skills that depended on it moved to
+`gherlein-bare-skills`, and the preflight no longer checks for it.
 
 All skills in this plugin are original works Copyright (c) 2026 Greg Herlein.
 
