@@ -137,3 +137,10 @@ target, used under the MIT License and Copyright (c) 2025 Jesse Vincent. See
 
 All skills in this plugin are original works Copyright (c) 2026 Greg Herlein. This
 project is MIT-licensed; see [`LICENSE`](LICENSE).
+
+## Write-ups
+
+I wrote about this on my blog:
+
+- [Hey Claude, Set the IP address and name for the new BrightSign Player?](https://blog.herlein.com/post/unifi-fixed-hosts-skill/)
+- [A Chainsaw at an Axe-Chopping Contest: My Current Agentic Loop](https://blog.herlein.com/post/my-current-agentic-loop/)
